@@ -2,7 +2,7 @@
 
 My profile page: https://benglut.github.io/
 
-`build.py` reads the public figures from GitHub (game versions, downloads, accepted changes) and writes the page in five languages.
+`build.py` reads the public figures from GitHub (game versions, downloads, accepted changes) and writes the page in ten languages.
 GitHub builds and publishes it at every push and once a day.
 
 - Words: `text/<lang>.toml`. English is the reference; the build stops when a language misses a key.

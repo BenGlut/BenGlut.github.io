@@ -8,7 +8,8 @@ import html, json, os, pathlib, shutil, sys, tomllib, urllib.parse, urllib.reque
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT, SITE, ME = ROOT / 'public', 'https://benglut.github.io', 'BenGlut'
 GUIDES = SITE + '/Recomp-Playstation-Games-PSX'
-LANGS = ['en', 'fr', 'de', 'es', 'it']
+LANGS = ['en', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'zh', 'ja', 'pl']
+SEP = {**dict.fromkeys(('de', 'es', 'it', 'pt'), '.'), **dict.fromkeys(('fr', 'ru', 'pl'), '\u202f')}     # between thousands; a comma elsewhere
 GAMES = [('final-bout', 'Dragon Ball - Final Bout', 'DragonBallFinalBoutRecomp'), ('micro-machines-v3', 'Micro Machines V3', 'MicroMachinesV3Recomp'),
          ('gta', 'Grand Theft Auto', 'GrandTheftAutoRecomp'), ('micro-maniacs', 'Micro Maniacs', 'MicroManRecomp')]
 TIGER = [('studio', 'Tiger Studio', 'TigerTag-Studio-Manager'), ('scale', 'TigerScale V3', 'Tiger-Scale-V3'), ('touch', 'Tiger Touch', 'Tiger-Touch'),
@@ -40,7 +41,7 @@ def page(lang, T, D):
     t = {k: html.escape(v, quote=True) for k, v in T[lang].items()}
     home = {l: '/' if l == 'en' else '/%s/' % l for l in LANGS}
     guide = GUIDES + ('' if lang == 'en' else '/' + lang)
-    num = lambda n: format(n, ',').replace(',', '.' if lang in ('de', 'es', 'it') else '\u202f' if lang == 'fr' else ',')
+    num = lambda n: format(n, ',').replace(',', SEP.get(lang, ','))
     img = lambda id, w, h, alt='', lazy=True: '<img src="/img/%s.jpg" width="%d" height="%d" alt="%s"%s>' % (id, w, h, alt, ' loading="lazy"' if lazy else '')
     ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': SITE + home[lang], 'inLanguage': lang,
           'mainEntity': {'@type': 'Person', 'name': ME, 'alternateName': ME, 'url': SITE + '/', 'description': T[lang]['desc'], 'sameAs': ['https://github.com/' + ME],
@@ -56,7 +57,6 @@ def page(lang, T, D):
     figures = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (t[k], num(n)) for k, n in (
         ('fig_games', len(GAMES)), ('fig_downloads', sum(g['downloads'] for g in D['games'].values())), ('fig_prs', D['merged'])))
     langs = ''.join('<a href="%s" lang="%s" hreflang="%s"%s>%s</a>' % (home[l], l, l, ' aria-current="page"' if l == lang else '', T[l]['lang']) for l in LANGS)
-    codes = ''.join('<a href="%s" lang="%s" hreflang="%s" title="%s"%s>%s</a>' % (home[l], l, l, T[l]['lang'], ' aria-current="page"' if l == lang else '', l.upper()) for l in LANGS)
     return f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>{t['title']}</title><meta name="description" content="{t['desc']}">
@@ -64,7 +64,7 @@ def page(lang, T, D):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#0d0d0f">
 <meta property="og:type" content="profile"><meta property="og:title" content="{t['title']}"><meta property="og:description" content="{t['desc']}"><meta property="og:url" content="{SITE}{home[lang]}"><meta property="og:image" content="{SITE}/img/card.jpg">
 <script>try{{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}}catch(e){{}}</script><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script></head><body>
-<header class="band"><nav><a href="{home[lang]}"><b>BenGlut</b></a><a href="#games">{t['nav_games']}</a><a href="#print">{t['nav_print']}</a><a href="#tools">{t['nav_tools']}</a><a href="#contrib">{t['nav_contrib']}</a><span class="codes" role="group" aria-label="{t['nav_lang']}">{codes}</span><button class="theme" type="button" aria-label="{t['nav_theme']}" title="{t['nav_theme']}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><a class="gh" href="https://github.com/{ME}">GitHub</a></nav>
+<header class="band"><nav><a href="{home[lang]}"><b>BenGlut</b></a><a href="#games">{t['nav_games']}</a><a href="#print">{t['nav_print']}</a><a href="#tools">{t['nav_tools']}</a><a href="#contrib">{t['nav_contrib']}</a><details class="codes"><summary aria-label="{t['nav_lang']}: {t['lang']}">{lang.upper()}</summary><div>{langs}</div></details><button class="theme" type="button" aria-label="{t['nav_theme']}" title="{t['nav_theme']}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><a class="gh" href="https://github.com/{ME}">GitHub</a></nav>
 <div class="hero"><div><h1>{t['h1']}</h1><p>{t['lead']}</p></div>{(ROOT / 'hero.svg').read_text().replace('ALT', t['art'])}</div>
 <dl>{figures}</dl></header><main>
 <section class="band dark" id="games"><div class="top"><h2>{t['games_h']}</h2><div><p>{t['games_p']}</p><p><a class="btn" href="{guide}/">{t['games_a']}</a></p></div></div><ul class="games">{games}</ul></section>
