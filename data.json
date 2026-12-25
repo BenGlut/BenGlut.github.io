@@ -1,0 +1,35 @@
+{
+ "games": {
+  "final-bout": {
+   "version": "0.1.0",
+   "downloads": 7
+  },
+  "micro-machines-v3": {
+   "version": "0.11.0",
+   "downloads": 284
+  },
+  "gta": {
+   "version": "0.4.0",
+   "downloads": 83
+  },
+  "micro-maniacs": {
+   "version": "0.2.1",
+   "downloads": 14
+  }
+ },
+ "merged": 107,
+ "others": {
+  "psxrecomp": {
+   "merged": 14,
+   "open": 6
+  },
+  "nugget": {
+   "merged": 1,
+   "open": 0
+  },
+  "micromaniacs": {
+   "merged": 7,
+   "open": 0
+  }
+ }
+}
